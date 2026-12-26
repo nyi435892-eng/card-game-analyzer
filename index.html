@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="my" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ဖဲဂိမ်း ခွဲခြားစိတ်ဖြာစနစ် — Card Game Analyzer</title>
+  <meta name="description" content="ဖဲချပ် ၅၂ ချပ် ရွေးချယ်ပြီး ကာလာ၊ ပုံသဏ္ဍာန်၊ နံပါတ်နှင့် ကိန်းဂဏန်း အကြီးအသေးတို့ကို တိကျစွာ ခွဲခြားစိတ်ဖြာနိုင်သော Website။" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-size='34' fill='white'%3E%E2%99%A0%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="panel header-panel">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">♠♥</div>
+          <div>
+            <h1>ဖဲဂိမ်း ခွဲခြားစိတ်ဖြာစနစ်</h1>
+            <p>ဖဲရွေးချယ်မှု • ကာလာ • ပုံသဏ္ဍာန် • နံပါတ် • ကိန်းဂဏန်း အကြီးအသေး တိကျစွာ ခွဲခြမ်းစိတ်ဖြာရန်</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <label class="control-label">
+            <span>စည်းမျဉ်း:</span>
+            <select id="modeSelect" class="select-input">
+              <option value="standard">စံစနစ် (2–7 အသေး / 8–A အကြီး)</option>
+              <option value="hilo">Hi-Lo (အသေး / 7 အလယ် / အကြီး)</option>
+              <option value="shan">ရှမ်းကိုးမီး / Baccarat (0–9 ပွိုင့်)</option>
+            </select>
+          </label>
+          <div id="aceToggleWrap" class="segmented" role="group" aria-label="Ace value">
+            <button type="button" data-ace="14" class="seg-btn ace-btn">A=14 (အကြီး)</button>
+            <button type="button" data-ace="1" class="seg-btn ace-btn">A=1 (အသေး)</button>
+          </div>
+          <button type="button" id="themeToggleBtn" class="theme-btn" aria-label="Toggle theme">🌙 အမည်း</button>
+        </div>
+      </div>
+
+      <nav class="tab-bar" aria-label="Primary Tabs">
+        <button type="button" data-tab="analyze" class="tab-btn active">ခွဲခြားစိတ်ဖြာမည်</button>
+        <button type="button" data-tab="compare" class="tab-btn">လက်နှစ်ဖက် နှိုင်းယှဉ်</button>
+        <button type="button" data-tab="deck" class="tab-btn">ကျန်ရှိဖဲ ခန့်မှန်းချက် (%)</button>
+        <button type="button" data-tab="history" class="tab-btn">
+          <span>မှတ်တမ်း</span>
+          <span id="historyCountBadge" class="tab-badge tabular-nums">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: ANALYZE -->
+    <section id="tab-analyze" class="tab-panel active">
+      <div class="analyze-grid">
+        <!-- Left column -->
+        <div class="col-stack">
+          <div class="panel">
+            <div class="section-head">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h2>ရွေးချယ်ထားသော ဖဲချပ်များ</h2>
+                <span id="selectedCountPill" class="pill tabular-nums">0 / 52</span>
+                <span id="sampleNote" style="font-size:12px;color:var(--text-muted);">(နမူနာဖဲချပ်များ)</span>
+              </div>
+              <div class="actions-row">
+                <select id="sortSelect" class="select-input" title="စီစဉ်ပုံ">
+                  <option value="order">ရွေးသည့်အစီအစဉ်</option>
+                  <option value="asc">နံပါတ် အငယ် → အကြီး</option>
+                  <option value="desc">နံပါတ် အကြီး → အငယ်</option>
+                  <option value="suit">ကာလာ / ပုံသဏ္ဍာန်အလိုက်</option>
+                </select>
+                <button type="button" id="saveSnapshotBtn" class="btn btn-primary">မှတ်တမ်းသိမ်း</button>
+                <button type="button" id="undoBtn" class="btn btn-secondary">↩ နောက်ပြန်</button>
+                <button type="button" id="clearBtn" class="btn btn-ghost">ရှင်းလင်းမည်</button>
+              </div>
+            </div>
+            <div id="selectedHandContainer" class="hand-tray"></div>
+            <div id="patternTagsContainer" class="pattern-tags"></div>
+          </div>
+
+          <div class="panel">
+            <div class="section-head">
+              <div>
+                <h2>ဖဲချပ် ၅၂ ချပ် ရွေးချယ်ရန်</h2>
+                <p class="section-sub">ဖဲချပ်ကို နှိပ်၍ ရွေးချယ် / ပြန်ဖျက် နိုင်ပါသည်</p>
+              </div>
+              <div class="actions-row">
+                <span style="font-size:12px;color:var(--text-muted);">ကျပန်းရွေး:</span>
+                <button type="button" data-random="2" class="btn btn-secondary random-btn">2 ချပ်</button>
+                <button type="button" data-random="3" class="btn btn-secondary random-btn">3 ချပ်</button>
+                <button type="button" data-random="5" class="btn btn-secondary random-btn">5 ချပ်</button>
+                <button type="button" data-random="7" class="btn btn-secondary random-btn">7 ချပ်</button>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <button type="button" data-filter="all" class="filter-btn active">အားလုံး (52)</button>
+              <button type="button" data-filter="red" class="filter-btn">♥♦ အနီ</button>
+              <button type="button" data-filter="black" class="filter-btn">♠♣ အနက်</button>
+              <button type="button" data-filter="high" class="filter-btn">အကြီး</button>
+              <button type="button" data-filter="low" class="filter-btn">အသေး</button>
+              <button type="button" data-filter="even" class="filter-btn">စုံ (Even)</button>
+              <button type="button" data-filter="odd" class="filter-btn">မ (Odd)</button>
+              <button type="button" data-filter="face" class="filter-btn">ရုပ်ပုံ (J/Q/K)</button>
+              <button type="button" data-filter="ace" class="filter-btn">အေ့စ် (A)</button>
+            </div>
+
+            <div id="deckContainer" class="deck-suits"></div>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div class="col-stack">
+          <div id="ruleBanner" class="rule-banner"></div>
+          <div id="kpiGrid" class="kpi-grid"></div>
+
+          <div class="panel">
+            <div class="section-head">
+              <h3>၁။ ကာလာနှင့် ပုံသဏ္ဍာန် ခွဲခြမ်းစိတ်ဖြာမှု</h3>
+              <span id="colorVerdictBadge" class="pill">—</span>
+            </div>
+            <div id="colorAnalysisBody"></div>
+          </div>
+
+          <div class="panel">
+            <div class="section-head">
+              <h3>၂။ ကိန်းဂဏန်း အကြီး / အသေး ခွဲခြမ်းစိတ်ဖြာမှု</h3>
+              <span id="highLowVerdictBadge" class="pill">—</span>
+            </div>
+            <div id="highLowAnalysisBody"></div>
+          </div>
+
+          <div class="panel">
+            <div class="section-head">
+              <h3>၃။ နံပါတ်၊ စုံ/မ နှင့် တူညီမှု ခွဲခြမ်းစိတ်ဖြာမှု</h3>
+              <span id="parityVerdictBadge" class="pill">—</span>
+            </div>
+            <div id="numberAnalysisBody"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-head">
+          <h3>၄။ ရွေးချယ်ထားသော ဖဲချပ်တစ်ခုချင်းစီ အသေးစိတ်ဇယား</h3>
+          <span id="tableCountNote" style="font-size:12px;color:var(--text-muted);" class="tabular-nums">0 ချပ်</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>ဖဲချပ်</th>
+                <th>ကာလာ</th>
+                <th>ပုံသဏ္ဍာန်</th>
+                <th>နံပါတ်တန်ဖိုး</th>
+                <th>အမျိုးအစား</th>
+                <th>စုံ / မ</th>
+                <th>အကြီး / အသေး</th>
+              </tr>
+            </thead>
+            <tbody id="detailTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: COMPARE -->
+    <section id="tab-compare" class="tab-panel">
+      <div class="panel">
+        <div class="section-head">
+          <div>
+            <h2>လက် A နှင့် လက် B နှိုင်းယှဉ်စစ်ဆေးခြင်း</h2>
+            <p class="section-sub">ဖဲတစ်ထုပ်တည်း (52 ချပ်) မှ ဖဲချပ်များကို လက် A သို့မဟုတ် လက် B သို့ ခွဲထည့်ပြီး တိကျစွာ နှိုင်းယှဉ်နိုင်ပါသည်</p>
+          </div>
+          <div class="actions-row">
+            <button type="button" data-deal-count="2" class="btn btn-secondary deal-btn">ကျပန်း 2 ချပ်စီ</button>
+            <button type="button" data-deal-count="3" class="btn btn-secondary deal-btn">ကျပန်း 3 ချပ်စီ</button>
+            <button type="button" data-deal-count="5" class="btn btn-secondary deal-btn">ကျပန်း 5 ချပ်စီ</button>
+            <button type="button" id="clearCompareBtn" class="btn btn-ghost">ရှင်းလင်းမည်</button>
+          </div>
+        </div>
+
+        <div id="compareVerdictBanner" class="verdict-banner"></div>
+
+        <div class="compare-grid">
+          <div id="handAPanel" class="hand-panel">
+            <div class="mini-box-row">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="pill" style="background:#2563eb;color:#fff;">လက် A</span>
+                <span id="handAStatus" style="font-size:12px;color:var(--text-muted);"></span>
+              </div>
+              <span id="handAScoreBadge" class="tabular-nums" style="font-size:12px;font-weight:800;"></span>
+            </div>
+            <div id="handACards" class="hand-tray" style="min-height:108px;"></div>
+            <div id="handAMetrics" class="mini-metrics"></div>
+          </div>
+
+          <div id="handBPanel" class="hand-panel">
+            <div class="mini-box-row">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="pill" style="background:#d97706;color:#fff;">လက် B</span>
+                <span id="handBStatus" style="font-size:12px;color:var(--text-muted);"></span>
+              </div>
+              <span id="handBScoreBadge" class="tabular-nums" style="font-size:12px;font-weight:800;"></span>
+            </div>
+            <div id="handBCards" class="hand-tray" style="min-height:108px;"></div>
+            <div id="handBMetrics" class="mini-metrics"></div>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border-subtle);padding-top:12px;">
+          <div class="section-head">
+            <div class="actions-row" style="font-size:12px;">
+              <span style="color:var(--text-muted);">ယခု ရွေးထည့်မည့်နေရာ:</span>
+              <button type="button" id="targetHandABtn" class="btn">လက် A (အပြာ)</button>
+              <button type="button" id="targetHandBBtn" class="btn">လက် B (လိမ္မော်)</button>
+            </div>
+            <span style="font-size:12px;color:var(--text-muted);">ရွေးပြီးသားဖဲကို ပြန်နှိပ်လျှင် ဖျက်ပေးပါမည်</span>
+          </div>
+          <div id="compareDeckContainer" class="deck-suits"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-head"><h3>အသေးစိတ် နှိုင်းယှဉ်ချက် ဇယား</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ခွဲခြမ်းစိတ်ဖြာချက်</th>
+                <th class="text-center">လက် A</th>
+                <th class="text-center">လက် B</th>
+                <th class="text-right">အသာစီး</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REMAINING DECK -->
+    <section id="tab-deck" class="tab-panel">
+      <div class="panel">
+        <div class="section-head" style="margin-bottom:0;">
+          <div>
+            <h2>ကျန်ရှိဖဲချပ်များ ခန့်မှန်းချက်နှင့် ဖြစ်တန်စွမ်း (%)</h2>
+            <p class="section-sub">ပထမစာမျက်နှာတွင် ရွေးချယ်ထားသော ဖဲချပ်များကို နုတ်ပြီး ကျန်ရှိနေသော ဖဲထုပ်မှ နောက်တစ်ချပ် ထွက်နိုင်ခြေကို တွက်ချက်ပြသထားပါသည်</p>
+          </div>
+          <span id="remainingPill" class="pill tabular-nums">ကျန်ရှိ: 52 / 52 ချပ်</span>
+        </div>
+      </div>
+
+      <div id="remainingSummaryCards" class="prob-cards-grid"></div>
+
+      <div class="panel">
+        <div class="section-head">
+          <h3>နံပါတ်တစ်ခုချင်းစီ (A – K) ကျန်ရှိမှုနှင့် ထွက်နိုင်ခြေ (%)</h3>
+          <span style="font-size:12px;color:var(--text-muted);">အစက် ၁ စက် = ကျန်ရှိ ၁ ချပ်</span>
+        </div>
+        <div id="rankProbGrid" class="rank-prob-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HISTORY -->
+    <section id="tab-history" class="tab-panel">
+      <div class="panel">
+        <div class="section-head">
+          <div>
+            <h2>သိမ်းဆည်းထားသော ခွဲခြမ်းစိတ်ဖြာမှု မှတ်တမ်း</h2>
+            <p class="section-sub">ယခင် ဖဲပွဲများ၏ ကာလာနှင့် အကြီး/အသေး စုစုပေါင်း လမ်းကြောင်းကို ပြန်လည်စစ်ဆေးနိုင်ပါသည်</p>
+          </div>
+          <button type="button" id="clearHistoryBtn" class="btn btn-ghost">မှတ်တမ်းအားလုံး ဖျက်ရန်</button>
+        </div>
+        <div id="historyAggregate" class="history-agg-grid"></div>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+
+    <footer class="site-footer">
+      ဖဲချပ် ၅၂ ချပ် စံဖဲထုပ် (♠ စပိတ် • ♥ ဟတ် • ♦ ဒိုင်း • ♣ ကလပ်) ဖြင့် တိကျသော သင်္ချာနည်းကျ တွက်ချက်မှုဖြစ်ပါသည်။
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
